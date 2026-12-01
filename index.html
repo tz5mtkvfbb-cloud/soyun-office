@@ -20,6 +20,9 @@
     --muted: #7C766A;
     --accent: #68A347;
     --accent-soft: #EEF5E8;
+    --priority-bg: #FFF7EB;
+    --priority-border: #F2D7AE;
+    --priority-text: #9C5A14;
     --shadow: 0 10px 30px rgba(45, 38, 24, 0.07);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -38,7 +41,7 @@
     max-width: 420px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 13px;
   }
   .topbar {
     display: flex;
@@ -75,6 +78,33 @@
     box-shadow: var(--shadow); border: 1px solid var(--border);
     display: flex; flex-direction: column; gap: 14px;
   }
+  .priority-card {
+    background: var(--priority-bg);
+    border: 1px solid var(--priority-border);
+    border-radius: 18px;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .priority-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--priority-text);
+  }
+  .priority-edit-btn {
+    border: 0; background: rgba(156,90,20,0.1); color: var(--priority-text);
+    font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; cursor: pointer;
+  }
+  .priority-body {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--text);
+  }
   .briefing-box {
     background: var(--card-soft); border: 1px solid var(--border);
     border-radius: 18px; padding: 14px 15px;
@@ -84,7 +114,7 @@
     font-weight: 600; color: var(--muted); margin-bottom: 6px;
   }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; }
-  .briefing-text { margin: 0; font-size: 14.5px; line-height: 1.55; font-weight: 500; letter-spacing: -0.01em; }
+  .briefing-text { margin: 0; font-size: 14px; line-height: 1.55; font-weight: 500; letter-spacing: -0.01em; }
   .briefing-action {
     margin-top: 10px; display: inline-flex; align-items: center; gap: 4px;
     font-size: 12.5px; font-weight: 600; color: var(--accent); cursor: pointer;
@@ -97,15 +127,54 @@
   .office-frame img { width: 100%; display: block; aspect-ratio: 1 / 1; object-fit: cover; }
   .office-caption {
     text-align: center; font-size: 11px; letter-spacing: 0.1em;
-    color: var(--muted); padding: 8px 8px 2px; font-weight: 600;
+    color: var(--muted); padding: 4px 8px 0; font-weight: 600;
   }
-  .panel { display: none; flex-direction: column; gap: 10px; }
+  .panel { display: none; flex-direction: column; gap: 12px; }
   .panel.active { display: flex; }
+
+  /* Calendar */
+  .cal-wrap {
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 12px;
+  }
+  .cal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .cal-title { font-size: 14.5px; font-weight: 700; }
+  .cal-nav { display: flex; gap: 6px; }
+  .cal-nav button {
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    width: 28px; height: 28px; border-radius: 999px; cursor: pointer; font-weight: 700;
+  }
+  .cal-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center;
+  }
+  .cal-dow { font-size: 11px; font-weight: 600; color: var(--muted); padding: 4px 0; }
+  .cal-day {
+    position: relative;
+    border: 0; background: transparent; border-radius: 12px;
+    height: 36px; font-size: 13px; font-weight: 600; color: var(--text);
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .cal-day.other { color: #C5BEB0; }
+  .cal-day.today { background: var(--accent-soft); color: var(--accent); }
+  .cal-day.selected { background: var(--text); color: #fff; }
+  .cal-dot {
+    width: 4px; height: 4px; border-radius: 50%; background: var(--accent);
+    position: absolute; bottom: 4px;
+  }
+  .cal-day.selected .cal-dot { background: #fff; }
+
+  .selected-label {
+    font-size: 13px; font-weight: 700; color: var(--muted); padding: 0 2px;
+  }
   .add-row { display: flex; gap: 8px; }
   .add-row input {
     flex: 1; border: 1px solid var(--border); background: var(--card-soft);
-    border-radius: 14px; padding: 10px 12px; font-size: 13.5px; outline: none;
-    color: var(--text);
+    border-radius: 14px; padding: 10px 12px; font-size: 13.5px; outline: none; color: var(--text);
   }
   .add-row button {
     border: 0; background: var(--accent); color: #fff; font-weight: 600;
@@ -151,7 +220,7 @@
           <p id="today-date"></p>
         </div>
       </div>
-      <div class="status-pill">피클 근무 중</div>
+      <div class="status-pill">실바니안 비서실</div>
     </header>
 
     <nav class="tabs" role="tablist">
@@ -163,56 +232,83 @@
 
     <section class="main-card">
       <div class="panel active" id="tab-overview">
+        <div class="priority-card">
+          <div class="priority-head">
+            <span>📌 지금 가장 신경 써야 할 것</span>
+            <button class="priority-edit-btn" onclick="editPriority()">수정</button>
+          </div>
+          <div class="priority-body" id="priority-text-overview"></div>
+        </div>
+
         <div class="briefing-box">
-          <div class="briefing-meta"><span class="dot"></span> 피클 · 비서실장</div>
+          <div class="briefing-meta"><span class="dot"></span> 실바니안 비서실장</div>
           <p class="briefing-text" id="pickle-quote">
-            소윤님, 오늘도 비서실 문 활짝 열었어요! 오늘 챙길 일정이나 하고 싶은 일을 살짝 적어두시면 제가 함께 기억할게요.
+            소윤님, 오늘도 비서실 문 활짝 열었어요! 일정 탭 달력에서 날짜별로 해야 할 일들을 깔끔하게 정리해 보세요.
           </p>
-          <button class="briefing-action" id="next-quote">피클의 다른 한마디 →</button>
+          <button class="briefing-action" id="next-quote">비서실장의 다른 한마디 →</button>
         </div>
         <div class="office-frame">
-          <img src="office.png" alt="소윤님의 피클 비서실" />
+          <img src="office.png" alt="소윤님의 실바니안 비서실" />
         </div>
         <div class="office-caption">ISOMETRIC OFFICE · 소윤님의 비서실</div>
       </div>
 
       <div class="panel" id="tab-schedule">
+        <div class="cal-wrap">
+          <div class="cal-header">
+            <span class="cal-title" id="cal-month-label"></span>
+            <div class="cal-nav">
+              <button id="cal-prev" aria-label="이전 달">‹</button>
+              <button id="cal-next" aria-label="다음 달">›</button>
+            </div>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+
+        <div class="selected-label" id="selected-date-label"></div>
         <div class="add-row">
-          <input id="todo-input" type="text" placeholder="새 일정이나 할 일을 추가해 보세요" />
+          <input id="todo-input" type="text" placeholder="이 날짜에 일정 추가하기" />
           <button id="todo-add">추가</button>
         </div>
-        <div id="todo-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <div id="todo-list" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
 
       <div class="panel" id="tab-alerts">
+        <div class="priority-card">
+          <div class="priority-head">
+            <span>🚨 최우선 확인 · 신경 쓸 일</span>
+            <button class="priority-edit-btn" onclick="editPriority()">수정</button>
+          </div>
+          <div class="priority-body" id="priority-text-alerts"></div>
+        </div>
         <div class="list-item">
           <div class="list-left">
-            <span class="list-title">오늘의 비서실 브리핑</span>
-            <span class="list-sub">피클과 함께 오늘 하루를 가볍게 정리해 보세요.</span>
+            <span class="list-title">실시간 메일·일정 알림은 피클 채팅에서</span>
+            <span class="list-sub">피클 채팅방에서 메일/캘린더 연결 시 바로 알려드려요.</span>
           </div>
-          <span class="pill-tag">브리핑</span>
+          <span class="pill-tag">안내</span>
         </div>
         <div class="list-item">
           <div class="list-left">
             <span class="list-title">홈 화면 추가 팁</span>
             <span class="list-sub">사파리 공유 버튼 → ‘홈 화면에 추가’로 앱처럼 쓸 수 있어요.</span>
           </div>
-          <span class="pill-tag">안내</span>
+          <span class="pill-tag">팁</span>
         </div>
       </div>
 
       <div class="panel" id="tab-interests">
         <div class="list-item">
           <div class="list-left">
-            <span class="list-title">나만의 루틴 & 일정 관리</span>
-            <span class="list-sub">매일 아침 브리핑과 일정 체크</span>
+            <span class="list-title">프렌치 빈티지 & 실바니안 무드</span>
+            <span class="list-sub">소윤님 취향으로 꾸민 나만의 비서실</span>
           </div>
-          <span class="pill-tag">관심사</span>
+          <span class="pill-tag">취향</span>
         </div>
         <div class="list-item">
           <div class="list-left">
-            <span class="list-title">쇼핑·생활 꿀팁</span>
-            <span class="list-sub">놓치기 쉬운 적립과 생활 관리</span>
+            <span class="list-title">일정 & 쇼핑 혜택 챙기기</span>
+            <span class="list-sub">놓치기 쉬운 일정과 적립 관리</span>
           </div>
           <span class="pill-tag">관심사</span>
         </div>
@@ -221,22 +317,44 @@
 
     <div class="quick-bar">
       <button class="quick-btn" onclick="switchTab('schedule')"><span class="quick-icon">✓</span>할 일</button>
-      <button class="quick-btn" onclick="switchTab('schedule')"><span class="quick-icon">📅</span>일정</button>
+      <button class="quick-btn" onclick="switchTab('schedule')"><span class="quick-icon">📅</span>달력</button>
       <button class="quick-btn" onclick="switchTab('alerts')"><span class="quick-icon">🔔</span>알림</button>
       <button class="quick-btn" onclick="switchTab('interests')"><span class="quick-icon">💚</span>관심사</button>
     </div>
   </main>
 
   <script>
-    const d = new Date();
-    const days = ["일", "월", "화", "수", "목", "금", "토"];
+    const now = new Date();
+    const daysKor = ["일", "월", "화", "수", "목", "금", "토"];
     document.getElementById("today-date").textContent =
-      `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${days[d.getDay()]}요일`;
+      `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 ${daysKor[now.getDay()]}요일`;
+
+    const PRIORITY_KEY = "soyun_office_priority_v1";
+    const defaultPriority = "여기에 오늘 가장 먼저 챙겨야 할 일정이나 할 일을 적어두세요! (오른쪽 수정 버튼)";
+    function renderPriority() {
+      let val = defaultPriority;
+      try { val = localStorage.getItem(PRIORITY_KEY) || defaultPriority; } catch {}
+      document.getElementById("priority-text-overview").textContent = val;
+      document.getElementById("priority-text-alerts").textContent = val;
+    }
+    window.editPriority = function() {
+      let cur = "";
+      try { cur = localStorage.getItem(PRIORITY_KEY) || ""; } catch {}
+      const next = prompt("맨 위에 고정할 가장 중요한 내용을 적어주세요:", cur);
+      if (next !== null) {
+        try {
+          if (next.trim()) localStorage.setItem(PRIORITY_KEY, next.trim());
+          else localStorage.removeItem(PRIORITY_KEY);
+        } catch {}
+        renderPriority();
+      }
+    };
+    renderPriority();
 
     const quotes = [
-      "소윤님, 오늘도 비서실 문 활짝 열었어요! 오늘 챙길 일정이나 하고 싶은 일을 살짝 적어두시면 제가 함께 기억할게요.",
+      "소윤님, 오늘도 비서실 문 활짝 열었어요! 일정 탭 달력에서 날짜별로 해야 할 일들을 깔끔하게 정리해 보세요.",
       "복잡한 일은 저한테 맡기시고, 소윤님은 오늘 하루 가볍게 보내세요!",
-      "물 한 잔 마시고 잠깐 스트레칭하는 것도 오늘 일정에 살짝 넣어둘까요? ㅎㅎ"
+      "지금 가장 신경 써야 할 일은 맨 위 카드에 딱 고정해 둘 수 있어요."
     ];
     let qIdx = 0;
     document.getElementById("next-quote").addEventListener("click", () => {
@@ -250,56 +368,128 @@
     }
     document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
 
-    const STORAGE_KEY = "soyun_office_todos_v1";
-    const defaultTodos = [
-      { text: "오늘의 주요 일정 확인하기", done: false },
-      { text: "피클에게 맡길 일 정리해 두기", done: false }
-    ];
-    function loadTodos() {
+    const STORAGE_KEY = "soyun_office_cal_v1";
+    function fmtKey(y, m, d) {
+      return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    }
+    const todayKey = fmtKey(now.getFullYear(), now.getMonth(), now.getDate());
+    let viewYear = now.getFullYear();
+    let viewMonth = now.getMonth();
+    let selectedKey = todayKey;
+
+    function loadEvents() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : defaultTodos;
-      } catch { return defaultTodos; }
+        return raw ? JSON.parse(raw) : { [todayKey]: [{ text: "오늘의 주요 일정 확인하기", done: false }] };
+      } catch { return {}; }
     }
-    function saveTodos(items) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch {}
+    function saveEvents(obj) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(obj)); } catch {}
     }
-    let todos = loadTodos();
+    let eventsByDate = loadEvents();
+
+    function renderCalendar() {
+      document.getElementById("cal-month-label").textContent = `${viewYear}년 ${viewMonth + 1}월`;
+      const grid = document.getElementById("cal-grid");
+      grid.innerHTML = "";
+      daysKor.forEach(d => {
+        const el = document.createElement("div");
+        el.className = "cal-dow";
+        el.textContent = d;
+        grid.appendChild(el);
+      });
+
+      const firstDow = new Date(viewYear, viewMonth, 1).getDay();
+      const lastDate = new Date(viewYear, viewMonth + 1, 0).getDate();
+      for (let i = 0; i < firstDow; i++) {
+        const blank = document.createElement("div");
+        grid.appendChild(blank);
+      }
+      for (let day = 1; day <= lastDate; day++) {
+        const key = fmtKey(viewYear, viewMonth, day);
+        const btn = document.createElement("button");
+        btn.className = "cal-day";
+        if (key === todayKey) btn.classList.add("today");
+        if (key === selectedKey) btn.classList.add("selected");
+        btn.textContent = day;
+        if (eventsByDate[key] && eventsByDate[key].length > 0) {
+          const dot = document.createElement("span");
+          dot.className = "cal-dot";
+          btn.appendChild(dot);
+        }
+        btn.addEventListener("click", () => {
+          selectedKey = key;
+          renderCalendar();
+          renderTodos();
+        });
+        grid.appendChild(btn);
+      }
+    }
+
     function renderTodos() {
+      const [yy, mm, dd] = selectedKey.split("-").map(Number);
+      document.getElementById("selected-date-label").textContent =
+        `${yy}년 ${mm}월 ${dd}일 일정`;
       const wrap = document.getElementById("todo-list");
       wrap.innerHTML = "";
-      todos.forEach((item, idx) => {
+      const list = eventsByDate[selectedKey] || [];
+      if (list.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "list-item";
+        empty.innerHTML = `<div class="list-left"><span class="list-sub">아직 등록된 일정이 없어요. 위에서 추가해 보세요!</span></div>`;
+        wrap.appendChild(empty);
+        return;
+      }
+      list.forEach((item, idx) => {
         const row = document.createElement("div");
         row.className = "list-item check-item" + (item.done ? " done" : "");
         row.innerHTML = `
           <div class="list-left">
             <span class="list-title"></span>
-            <span class="list-sub">${item.done ? "완료됨" : "진행 예정"}</span>
+            <span class="list-sub">${item.done ? "완료됨" : "예정"}</span>
           </div>
           <button class="del-btn" aria-label="삭제">✕</button>
         `;
         row.querySelector(".list-title").textContent = item.text;
         row.addEventListener("click", (e) => {
           if (e.target.classList.contains("del-btn")) {
-            todos.splice(idx, 1);
+            list.splice(idx, 1);
           } else {
-            todos[idx].done = !todos[idx].done;
+            list[idx].done = !list[idx].done;
           }
-          saveTodos(todos);
+          if (list.length === 0) delete eventsByDate[selectedKey];
+          else eventsByDate[selectedKey] = list;
+          saveEvents(eventsByDate);
+          renderCalendar();
           renderTodos();
         });
         wrap.appendChild(row);
       });
     }
+
+    document.getElementById("cal-prev").addEventListener("click", () => {
+      viewMonth--;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      renderCalendar();
+    });
+    document.getElementById("cal-next").addEventListener("click", () => {
+      viewMonth++;
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      renderCalendar();
+    });
     document.getElementById("todo-add").addEventListener("click", () => {
       const inp = document.getElementById("todo-input");
       const v = inp.value.trim();
       if (!v) return;
-      todos.unshift({ text: v, done: false });
+      if (!eventsByDate[selectedKey]) eventsByDate[selectedKey] = [];
+      eventsByDate[selectedKey].unshift({ text: v, done: false });
       inp.value = "";
-      saveTodos(todos);
+      saveEvents(eventsByDate);
+      renderCalendar();
       renderTodos();
     });
+
+    renderCalendar();
     renderTodos();
   </script>
 </body>
