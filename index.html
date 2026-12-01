@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="비서실" />
+<meta name="theme-color" content="#F6F3EC" />
+<link rel="apple-touch-icon" href="office.png" />
+<link rel="manifest" href="manifest.json" />
+<title>소윤님의 비서실 · 피클</title>
+<style>
+  :root {
+    --bg: #F6F3EC;
+    --card: #FFFFFF;
+    --card-soft: #FAF8F3;
+    --border: #EAE4D7;
+    --text: #22201C;
+    --muted: #7C766A;
+    --accent: #68A347;
+    --accent-soft: #EEF5E8;
+    --shadow: 0 10px 30px rgba(45, 38, 24, 0.07);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 14px calc(env(safe-area-inset-bottom, 0px) + 28px);
+  }
+  .phone {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 4px 2px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .badge {
+    width: 36px; height: 36px; border-radius: 12px;
+    background: var(--accent-soft); border: 1.5px solid #CFE3C0;
+    display: grid; place-items: center; font-weight: 800; color: var(--accent); font-size: 16px;
+  }
+  .title-wrap h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+  .title-wrap p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .status-pill {
+    font-size: 11.5px; font-weight: 600; color: var(--accent);
+    background: var(--accent-soft); padding: 6px 10px; border-radius: 999px;
+  }
+  .tabs {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: #EDE8DC; padding: 4px; border-radius: 999px; gap: 4px;
+  }
+  .tab-btn {
+    border: 0; background: transparent; padding: 9px 6px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
+    transition: all 0.18s ease; white-space: nowrap;
+  }
+  .tab-btn.active {
+    background: var(--card); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .main-card {
+    background: var(--card); border-radius: 26px; padding: 16px;
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .briefing-box {
+    background: var(--card-soft); border: 1px solid var(--border);
+    border-radius: 18px; padding: 14px 15px;
+  }
+  .briefing-meta {
+    display: flex; align-items: center; gap: 6px; font-size: 12px;
+    font-weight: 600; color: var(--muted); margin-bottom: 6px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  .briefing-text { margin: 0; font-size: 14.5px; line-height: 1.55; font-weight: 500; letter-spacing: -0.01em; }
+  .briefing-action {
+    margin-top: 10px; display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12.5px; font-weight: 600; color: var(--accent); cursor: pointer;
+    border: 0; background: none; padding: 0;
+  }
+  .office-frame {
+    border-radius: 20px; overflow: hidden; background: #F5EFE2;
+    border: 1px solid var(--border);
+  }
+  .office-frame img { width: 100%; display: block; aspect-ratio: 1 / 1; object-fit: cover; }
+  .office-caption {
+    text-align: center; font-size: 11px; letter-spacing: 0.1em;
+    color: var(--muted); padding: 8px 8px 2px; font-weight: 600;
+  }
+  .panel { display: none; flex-direction: column; gap: 10px; }
+  .panel.active { display: flex; }
+  .add-row { display: flex; gap: 8px; }
+  .add-row input {
+    flex: 1; border: 1px solid var(--border); background: var(--card-soft);
+    border-radius: 14px; padding: 10px 12px; font-size: 13.5px; outline: none;
+    color: var(--text);
+  }
+  .add-row button {
+    border: 0; background: var(--accent); color: #fff; font-weight: 600;
+    font-size: 13px; border-radius: 14px; padding: 0 14px; cursor: pointer;
+  }
+  .list-item {
+    background: var(--card-soft); border: 1px solid var(--border);
+    border-radius: 16px; padding: 12px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .list-left { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+  .list-title { font-size: 14px; font-weight: 600; }
+  .list-sub { font-size: 12px; color: var(--muted); }
+  .pill-tag {
+    font-size: 11px; font-weight: 600; padding: 5px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+  }
+  .del-btn {
+    border: 0; background: transparent; color: var(--muted); font-size: 14px; cursor: pointer; padding: 2px 6px;
+  }
+  .check-item { cursor: pointer; }
+  .check-item.done .list-title { text-decoration: line-through; color: var(--muted); }
+  .quick-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .quick-btn {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    cursor: pointer; box-shadow: 0 4px 12px rgba(45,38,24,0.04);
+    font-size: 11.5px; font-weight: 600; color: var(--muted);
+  }
+  .quick-icon {
+    width: 32px; height: 32px; border-radius: 50%; display: grid;
+    place-items: center; font-size: 15px; background: var(--card-soft);
+  }
+</style>
+</head>
+<body>
+  <main class="phone">
+    <header class="topbar">
+      <div class="brand">
+        <div class="badge">ㅍ</div>
+        <div class="title-wrap">
+          <h1>소윤님의 비서실</h1>
+          <p id="today-date"></p>
+        </div>
+      </div>
+      <div class="status-pill">피클 근무 중</div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="overview">개요</button>
+      <button class="tab-btn" data-tab="schedule">일정</button>
+      <button class="tab-btn" data-tab="alerts">알림·브리핑</button>
+      <button class="tab-btn" data-tab="interests">관심사</button>
+    </nav>
+
+    <section class="main-card">
+      <div class="panel active" id="tab-overview">
+        <div class="briefing-box">
+          <div class="briefing-meta"><span class="dot"></span> 피클 · 비서실장</div>
+          <p class="briefing-text" id="pickle-quote">
+            소윤님, 오늘도 비서실 문 활짝 열었어요! 오늘 챙길 일정이나 하고 싶은 일을 살짝 적어두시면 제가 함께 기억할게요.
+          </p>
+          <button class="briefing-action" id="next-quote">피클의 다른 한마디 →</button>
+        </div>
+        <div class="office-frame">
+          <img src="office.png" alt="소윤님의 피클 비서실" />
+        </div>
+        <div class="office-caption">ISOMETRIC OFFICE · 소윤님의 비서실</div>
+      </div>
+
+      <div class="panel" id="tab-schedule">
+        <div class="add-row">
+          <input id="todo-input" type="text" placeholder="새 일정이나 할 일을 추가해 보세요" />
+          <button id="todo-add">추가</button>
+        </div>
+        <div id="todo-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+
+      <div class="panel" id="tab-alerts">
+        <div class="list-item">
+          <div class="list-left">
+            <span class="list-title">오늘의 비서실 브리핑</span>
+            <span class="list-sub">피클과 함께 오늘 하루를 가볍게 정리해 보세요.</span>
+          </div>
+          <span class="pill-tag">브리핑</span>
+        </div>
+        <div class="list-item">
+          <div class="list-left">
+            <span class="list-title">홈 화면 추가 팁</span>
+            <span class="list-sub">사파리 공유 버튼 → ‘홈 화면에 추가’로 앱처럼 쓸 수 있어요.</span>
+          </div>
+          <span class="pill-tag">안내</span>
+        </div>
+      </div>
+
+      <div class="panel" id="tab-interests">
+        <div class="list-item">
+          <div class="list-left">
+            <span class="list-title">나만의 루틴 & 일정 관리</span>
+            <span class="list-sub">매일 아침 브리핑과 일정 체크</span>
+          </div>
+          <span class="pill-tag">관심사</span>
+        </div>
+        <div class="list-item">
+          <div class="list-left">
+            <span class="list-title">쇼핑·생활 꿀팁</span>
+            <span class="list-sub">놓치기 쉬운 적립과 생활 관리</span>
+          </div>
+          <span class="pill-tag">관심사</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="quick-bar">
+      <button class="quick-btn" onclick="switchTab('schedule')"><span class="quick-icon">✓</span>할 일</button>
+      <button class="quick-btn" onclick="switchTab('schedule')"><span class="quick-icon">📅</span>일정</button>
+      <button class="quick-btn" onclick="switchTab('alerts')"><span class="quick-icon">🔔</span>알림</button>
+      <button class="quick-btn" onclick="switchTab('interests')"><span class="quick-icon">💚</span>관심사</button>
+    </div>
+  </main>
+
+  <script>
+    const d = new Date();
+    const days = ["일", "월", "화", "수", "목", "금", "토"];
+    document.getElementById("today-date").textContent =
+      `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${days[d.getDay()]}요일`;
+
+    const quotes = [
+      "소윤님, 오늘도 비서실 문 활짝 열었어요! 오늘 챙길 일정이나 하고 싶은 일을 살짝 적어두시면 제가 함께 기억할게요.",
+      "복잡한 일은 저한테 맡기시고, 소윤님은 오늘 하루 가볍게 보내세요!",
+      "물 한 잔 마시고 잠깐 스트레칭하는 것도 오늘 일정에 살짝 넣어둘까요? ㅎㅎ"
+    ];
+    let qIdx = 0;
+    document.getElementById("next-quote").addEventListener("click", () => {
+      qIdx = (qIdx + 1) % quotes.length;
+      document.getElementById("pickle-quote").textContent = quotes[qIdx];
+    });
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + name));
+    }
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+    const STORAGE_KEY = "soyun_office_todos_v1";
+    const defaultTodos = [
+      { text: "오늘의 주요 일정 확인하기", done: false },
+      { text: "피클에게 맡길 일 정리해 두기", done: false }
+    ];
+    function loadTodos() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : defaultTodos;
+      } catch { return defaultTodos; }
+    }
+    function saveTodos(items) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch {}
+    }
+    let todos = loadTodos();
+    function renderTodos() {
+      const wrap = document.getElementById("todo-list");
+      wrap.innerHTML = "";
+      todos.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "list-item check-item" + (item.done ? " done" : "");
+        row.innerHTML = `
+          <div class="list-left">
+            <span class="list-title"></span>
+            <span class="list-sub">${item.done ? "완료됨" : "진행 예정"}</span>
+          </div>
+          <button class="del-btn" aria-label="삭제">✕</button>
+        `;
+        row.querySelector(".list-title").textContent = item.text;
+        row.addEventListener("click", (e) => {
+          if (e.target.classList.contains("del-btn")) {
+            todos.splice(idx, 1);
+          } else {
+            todos[idx].done = !todos[idx].done;
+          }
+          saveTodos(todos);
+          renderTodos();
+        });
+        wrap.appendChild(row);
+      });
+    }
+    document.getElementById("todo-add").addEventListener("click", () => {
+      const inp = document.getElementById("todo-input");
+      const v = inp.value.trim();
+      if (!v) return;
+      todos.unshift({ text: v, done: false });
+      inp.value = "";
+      saveTodos(todos);
+      renderTodos();
+    });
+    renderTodos();
+  </script>
+</body>
+</html>
